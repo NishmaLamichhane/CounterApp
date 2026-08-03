@@ -26,6 +26,8 @@ function Counter() {
         return saved !== null ? JSON.parse(saved) : false;
     });
 
+    const [error, setError] = useState("");
+
     useEffect(() => {
         localStorage.setItem("counter_count", JSON.stringify(count));
         localStorage.setItem("counter_step", JSON.stringify(step));
@@ -47,19 +49,23 @@ function Counter() {
     }, []);
 
     const increase = useCallback(() => {
+        setError("");
         setCount((prev) => prev + step);
         addHistoryEntry(`Increased by ${step}`);
     }, [step, addHistoryEntry]);
 
     const decrease = useCallback(() => {
-        setCount((prev) => {
-            const next = prev - step;
-            return next >= 0 ? next : 0;
-        });
+        if (count - step < 0) {
+            setError("Cannot get negative numbers");
+            return;
+        }
+        setError("");
+        setCount(count - step);
         addHistoryEntry(`Decreased by ${step}`);
-    }, [step, addHistoryEntry]);
+    }, [count, step, addHistoryEntry]);
 
     const reset = useCallback(() => {
+        setError("");
         setCount(0);
         addHistoryEntry("Reset to 0");
     }, [addHistoryEntry]);
@@ -102,6 +108,12 @@ function Counter() {
                 <StepSelector step={step} onStepChange={setStep} />
 
                 <CounterDisplay count={count} />
+
+                {error && (
+                    <div className="mb-4 text-center text-sm font-semibold text-rose-500 animate-pulse">
+                        {error}
+                    </div>
+                )}
 
                 <ControlButtons
                     onIncrease={increase}
